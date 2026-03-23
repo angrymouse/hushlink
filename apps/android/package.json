@@ -1,0 +1,22 @@
+{
+  "name": "@veil/android",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "sync": "npm run build:android --workspace=@veil/web && npx cap sync android",
+    "prepare:gradle": "cd android && printf 'sdk.dir=%s\\n' \"${ANDROID_HOME:-$HOME/android-sdk}\" > local.properties",
+    "open": "npx cap open android",
+    "build:debug": "npm run sync && npm run prepare:gradle && cd android && ANDROID_HOME=${ANDROID_HOME:-$HOME/android-sdk} ANDROID_SDK_ROOT=${ANDROID_HOME:-$HOME/android-sdk} ./gradlew assembleDebug",
+    "build:release": "npm run sync && npm run prepare:gradle && cd android && ANDROID_HOME=${ANDROID_HOME:-$HOME/android-sdk} ANDROID_SDK_ROOT=${ANDROID_HOME:-$HOME/android-sdk} ./gradlew assembleRelease",
+    "bundle:release": "npm run sync && npm run prepare:gradle && cd android && ANDROID_HOME=${ANDROID_HOME:-$HOME/android-sdk} ANDROID_SDK_ROOT=${ANDROID_HOME:-$HOME/android-sdk} ./gradlew bundleRelease"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.2.0",
+    "@capacitor/browser": "^8.0.2",
+    "@capacitor/core": "^8.2.0",
+    "@capacitor/local-notifications": "^8.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.2.0"
+  }
+}

@@ -1,0 +1,17 @@
+Hush Link helps you set phrase-based safety alerts on your phone.
+
+Choose a few phrases that feel natural in conversation. When Hush Link is armed and a configured phrase is detected, it can notify the people you trust and share live location for a limited time through your private watcher link.
+
+Use Hush Link to:
+- Set up your own private phrases
+- Share a watcher link with trusted people
+- Choose whether location is shared
+- Adjust the cancel window and location duration
+- Check armed status at a glance
+
+Privacy and control:
+- Phrases stay on your device and are only used while Hush Link is armed
+- Audio is handled in real time for phrase matching
+- The app is open source
+
+Hush Link is designed for quick setup, clear status, and fast access when you need it.

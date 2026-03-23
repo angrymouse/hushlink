@@ -1,0 +1,25 @@
+{
+  "name": "veil",
+  "version": "0.0.0",
+  "private": true,
+  "packageManager": "npm@11.6.2",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "./dev.sh",
+    "build": "npm exec -- turbo build",
+    "build:android": "npm run build:debug --workspace=@veil/android",
+    "build:android:release": "npm run build:release --workspace=@veil/android",
+    "bundle:android": "npm run bundle:release --workspace=@veil/android",
+    "dev:web": "npm exec -- turbo dev --filter=@veil/web",
+    "dev:server": "cd apps/server && DOCKER_HOST=${DOCKER_HOST:-unix://${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/docker.sock} WHISPER_MODEL_NAME=tiny OPENROUTER_MODEL=google/gemini-3.1-flash-lite-preview encore run",
+    "sync:android": "npm run sync --workspace=@veil/android",
+    "test": "npm run test:server",
+    "test:server": "cd apps/server && DOCKER_HOST=${DOCKER_HOST:-unix://${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/docker.sock} encore test ./..."
+  },
+  "devDependencies": {
+    "turbo": "^2.8.18"
+  }
+}

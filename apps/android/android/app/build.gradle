@@ -1,0 +1,117 @@
+apply plugin: 'com.android.application'
+
+def envOrProperty = { String name, String fallback = null ->
+    def value = project.findProperty(name)
+    if (value == null || value.toString().trim().isEmpty()) {
+        value = System.getenv(name)
+    }
+    if (value == null) {
+        return fallback
+    }
+
+    value = value.toString().trim()
+    return value.isEmpty() ? fallback : value
+}
+
+def parseVersionCode = { String raw ->
+    try {
+        return Integer.parseInt(raw)
+    } catch (NumberFormatException ex) {
+        throw new GradleException("HUSHLINK_ANDROID_VERSION_CODE must be an integer. Got: ${raw}")
+    }
+}
+
+def versionCodeValue = parseVersionCode(envOrProperty('HUSHLINK_ANDROID_VERSION_CODE', '1'))
+def versionNameValue = envOrProperty('HUSHLINK_ANDROID_VERSION_NAME', '1.0.0')
+def releaseSigningEnv = [
+    HUSHLINK_ANDROID_KEYSTORE_PATH    : envOrProperty('HUSHLINK_ANDROID_KEYSTORE_PATH'),
+    HUSHLINK_ANDROID_KEYSTORE_PASSWORD: envOrProperty('HUSHLINK_ANDROID_KEYSTORE_PASSWORD'),
+    HUSHLINK_ANDROID_KEY_ALIAS        : envOrProperty('HUSHLINK_ANDROID_KEY_ALIAS'),
+    HUSHLINK_ANDROID_KEY_PASSWORD     : envOrProperty('HUSHLINK_ANDROID_KEY_PASSWORD'),
+]
+def hasReleaseSigning = releaseSigningEnv.values().every { value -> value != null && !value.isEmpty() }
+
+android {
+    namespace = "tech.hushlink.app"
+    compileSdk = rootProject.ext.compileSdkVersion
+    signingConfigs {
+        release {
+            if (hasReleaseSigning) {
+                storeFile file(releaseSigningEnv.HUSHLINK_ANDROID_KEYSTORE_PATH)
+                storePassword releaseSigningEnv.HUSHLINK_ANDROID_KEYSTORE_PASSWORD
+                keyAlias releaseSigningEnv.HUSHLINK_ANDROID_KEY_ALIAS
+                keyPassword releaseSigningEnv.HUSHLINK_ANDROID_KEY_PASSWORD
+            }
+        }
+    }
+    defaultConfig {
+        applicationId "tech.hushlink.app"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode versionCodeValue
+        versionName versionNameValue
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+gradle.taskGraph.whenReady { graph ->
+    def releaseTasks = graph.allTasks.findAll { task ->
+        task.project == project && ['assembleRelease', 'bundleRelease'].contains(task.name)
+    }
+    if (releaseTasks.isEmpty()) {
+        return
+    }
+
+    def missing = releaseSigningEnv.findAll { _, value -> value == null || value.isEmpty() }.keySet()
+    if (!missing.isEmpty()) {
+        throw new GradleException(
+            "Missing release signing configuration. Set these environment variables or Gradle properties: ${missing.join(', ')}"
+        )
+    }
+
+    def keystoreFile = file(releaseSigningEnv.HUSHLINK_ANDROID_KEYSTORE_PATH)
+    if (!keystoreFile.exists()) {
+        throw new GradleException("HUSHLINK_ANDROID_KEYSTORE_PATH does not exist: ${keystoreFile}")
+    }
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}

@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Hush Link</string>
+    <string name="title_activity_main">Hush Link</string>
+    <string name="package_name">tech.hushlink.app</string>
+    <string name="custom_url_scheme">tech.hushlink.app</string>
+    <string name="background_session_channel_name">Background listening</string>
+    <string name="background_session_channel_description">Keeps Hush Link alive while armed in the Android app.</string>
+    <string name="background_session_notification_title">Hush Link is on</string>
+    <string name="background_session_notification_text">Listening is active. Tap to return to the app.</string>
+    <string name="background_session_stop_action">Stop</string>
+</resources>
